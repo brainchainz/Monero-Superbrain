@@ -3,7 +3,7 @@ id: brainchainz-monero-superatomic
 category: finance
 name: Monero SuperAtomic
 icon: https://raw.githubusercontent.com/brainchainz/Monero-Superbrain/main/brainchainz-monero-superatomic/icon.png
-version: "0.5.2"
+version: "0.5.3"
 tagline: Run an Automated Swap Backend to provide XMR liquidity
 description: >-
   Monero SuperAtomic is a self-hosted Automated Swap Backend for XMR/BTC atomic
@@ -33,6 +33,20 @@ path: ""
 defaultPassword: null
 torOnly: false
 releaseNotes: >-
+  v0.5.3: Swap engine updated to Eigen ASB 5.1.0 (from 5.0.5). Security fix:
+  the engine now enforces BIP-146 low-S Bitcoin signatures during swap setup
+  and normalizes its own signatures before broadcast, closing a signature
+  malleability edge in swap handling; swaps created before this change remain
+  verifiable. Also from 5.0.6: the general log file no longer grows without
+  bound (it is now split per day, keeping the 14 most recent), KuCoin is
+  removed as a price source (an existing config with the removed KuCoin keys
+  is cleaned up automatically on start), the engine accepts swap fee rates
+  down to one quarter of the local estimate with a 1 sat/vB floor, and HTX and
+  Hyperliquid price tickers are available and on by default. Back up your
+  wallet from the dashboard before updating: after the v0.5.2 database
+  migration, downgrading is not possible; backups taken before an update
+  restore into the new version, while backups taken after the update cannot be
+  restored into older versions.
   v0.5.2: Swap engine updated to Eigen ASB 5.0.5 (from 5.0.2). Back up your
   wallet from the dashboard before updating: after this update the swap
   database cannot be opened by older versions, so downgrading is not possible.

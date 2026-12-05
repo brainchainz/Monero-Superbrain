@@ -133,3 +133,17 @@ if [ -f "${CONFIG_FILE}" ] && grep -Eq '^[[:space:]]*btc_redeem_fee_multiplier[[
         sed -i 's/^[[:space:]]*btc_redeem_fee_multiplier[[:space:]]*=.*/btc_redeem_base_fee_multiplier = 2.0/' "${CONFIG_FILE}"
     fi
 fi
+
+# --- KuCoin price source removal (runs every start; idempotent) ----------------
+# ASB 5.1.0 removed KuCoin as a price source and refuses to start if the old
+# [maker] keys are present ("unknown field"). Our config template never wrote
+# them, but strip them defensively in case a config was ever copied from a
+# vanilla upstream install.
+if [ -f "${CONFIG_FILE}" ] && grep -Eq '^[[:space:]]*price_ticker_(rest_url_kucoin|source_kucoin_enabled)[[:space:]]*=' "${CONFIG_FILE}"; then
+    if [ ! -w "${CONFIG_FILE}" ]; then
+        echo "ERROR: ${CONFIG_FILE} contains removed KuCoin price-source keys but is not writable; asb 5.1.0 will not start until they are removed." >&2
+    else
+        cp "${CONFIG_FILE}" "${CONFIG_FILE}.pre-kucoin-removal" 2>/dev/null || true
+        sed -i '/^[[:space:]]*price_ticker_rest_url_kucoin[[:space:]]*=/d; /^[[:space:]]*price_ticker_source_kucoin_enabled[[:space:]]*=/d' "${CONFIG_FILE}"
+    fi
+fi
